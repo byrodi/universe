@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060711" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Project Universe</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23f99ab2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="space">
+      <canvas aria-hidden="true"></canvas>
+      <div class="labels"></div>
+    </div>
+    <header>
+      <button data-act="home" class="brand" aria-label="Reset camera">
+        <!-- brand -->
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="24" cy="18" r="13"/>
+          <ellipse cx="24" cy="18" rx="23" ry="6.2" transform="rotate(-26 24 18)"/>
+          <circle cx="33" cy="9" r="4" fill="#ff9bb3" stroke="none"/>
+        </svg>
+        <!-- /brand -->
+      </button>
+      <nav>
+        <button data-act="home" class="selected">Universe</button>
+        <button data-act="catalog">Projects <sup id="number"></sup></button>
+        <button data-act="about">About</button>
+      </nav>
+      <div class="links">
+        <a
+          hidden
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          class="hub"
+          ><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 .5a11.8 11.8 0 00-3.74 23c.6.1.82-.25.82-.58v-2.25c-3.33.7-4.04-1.42-4.04-1.42-.54-1.37-1.33-1.74-1.33-1.74-1.08-.74.09-.72.09-.72 1.2.09 1.84 1.24 1.84 1.24 1.07 1.85 2.8 1.32 3.48 1 .11-.78.42-1.32.76-1.62-2.66-.3-5.46-1.32-5.46-5.86 0-1.3.46-2.36 1.23-3.19-.13-.3-.54-1.51.12-3.16 0 0 1-.32 3.28 1.22a11.5 11.5 0 015.96 0c2.28-1.54 3.28-1.22 3.28-1.22.66 1.65.25 2.86.12 3.16.77.83 1.23 1.89 1.23 3.19 0 4.55-2.8 5.55-5.47 5.85.43.38.81 1.1.81 2.2v3.32c0 .33.22.69.83.58A11.8 11.8 0 0012 .5Z"
+            /></svg
+        ></a>
+        <button class="connect" hidden data-act="contact">Contact <i data-icon="external"></i></button>
+        <button class="menu" data-act="menu" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="dialog"><i data-icon="settings"></i></button>
+      </div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow"><span class="starlet">✧</span> <span id="role">Portfolio</span></div>
+      <h1>Project<br/><em>Universe<span>.</span></em></h1>
+      <p class="intro"></p>
+    </section>
+    <div class="movehint"><i data-icon="move"></i> <span>Drag to orbit · Scroll to zoom</span></div>
+    <footer>
+      <button data-act="timeline" class="time" aria-label="Project history">
+        <i data-icon="history"></i><span>Project history</span>
+      </button>
+      <div class="tools">
+        <button
+          id="rate"
+          data-act="rate"
+          title="Orbital speed"
+          aria-label="Orbital speed"
+        >
+          1×
+        </button>
+        <button data-act="pause" id="motion" title="Pause motion" aria-label="Pause motion">
+          <i data-icon="pause"></i></button
+        ><button data-act="sound" id="sound" title="Enable sound" aria-label="Enable sound">
+          <i data-icon="mute"></i>
+        </button>
+        <span class="divider"></span
+        ><button data-act="minus" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button
+        ><button data-act="reset" title="Reset view" aria-label="Reset view">
+          <i data-icon="focus"></i></button
+        ><button data-act="plus" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+      </div>
+    </footer>
+    <div id="detail"></div>
+    <div id="history"></div>
+
+    <dialog id="dialog"></dialog>
+    <div class="notice" hidden role="status"></div>
+    <input id="load-file" type="file" accept=".json,application/json" hidden aria-label="Load project data"/>
+    <script id="universe-feed" type="application/json" data-src="./universe.json" data-refresh-seconds="60"></script>
+    <script src="three.js"></script>
+    <script src="system.js"></script>
+    <script src="gpu.js"></script>
+    <script src="software.js"></script>
+    <script src="feed.js"></script>
+    <script src="sky.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>

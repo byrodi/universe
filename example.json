@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Alex Vega",
+    "role": "Creative developer",
+    "intro": "I make small tools for exploring the natural world.",
+    "about": "This is an offline sample portfolio. All project data is fictional."
+  },
+  "projects": [
+    {
+      "name": "tidal",
+      "description": "Predict tides for coastal walks.",
+      "language": "TypeScript",
+      "downloads": 5872,
+      "stars": 24,
+      "releases": 7,
+      "forks": 3,
+      "surface": 4,
+      "createdAt": "2025-01-10"
+    },
+    {
+      "name": "nova",
+      "description": "Turn a list of stars into a printable sky chart.",
+      "language": "C++",
+      "downloads": 1804,
+      "stars": 2,
+      "releases": 4,
+      "forks": 0,
+      "surface": 2,
+      "createdAt": "2025-02-10"
+    },
+    {
+      "name": "drift",
+      "description": "Plot ocean currents from a local dataset.",
+      "language": "Python",
+      "downloads": 1209,
+      "stars": 4,
+      "releases": 1,
+      "forks": 1,
+      "surface": 6,
+      "createdAt": "2025-03-10"
+    },
+    {
+      "name": "helix",
+      "description": "Explore winding paths in three dimensions.",
+      "language": "Rust",
+      "downloads": 710,
+      "stars": 2,
+      "releases": 2,
+      "forks": 0,
+      "surface": 8,
+      "createdAt": "2025-04-10"
+    },
+    {
+      "name": "spectra",
+      "description": "Compare palettes in natural light.",
+      "language": "TypeScript",
+      "downloads": 380,
+      "stars": 1,
+      "releases": 1,
+      "forks": 0,
+      "surface": 7,
+      "createdAt": "2025-05-10"
+    },
+    {
+      "name": "solstice",
+      "description": "Track sunrise throughout the year.",
+      "language": "C++",
+      "downloads": 159,
+      "stars": 2,
+      "releases": 0,
+      "forks": 0,
+      "surface": 1,
+      "createdAt": "2025-06-10"
+    },
+    {
+      "name": "aperture",
+      "description": "Calculate exposure times for night photography.",
+      "language": "Python",
+      "downloads": 54,
+      "stars": 0,
+      "releases": 0,
+      "forks": 0,
+      "surface": 5,
+      "createdAt": "2025-07-10"
+    },
+    {
+      "name": "mistral",
+      "description": "A small wind simulator.",
+      "language": "Rust",
+      "downloads": 40,
+      "stars": 0,
+      "releases": 1,
+      "forks": 0,
+      "surface": 9,
+      "createdAt": "2025-08-10"
+    },
+    {
+      "name": "cirrus",
+      "description": "Build clouds from noise.",
+      "language": "TypeScript",
+      "downloads": 5,
+      "stars": 0,
+      "releases": 0,
+      "forks": 0,
+      "surface": 3,
+      "createdAt": "2025-09-10"
+    },
+    {
+      "name": "umbra",
+      "description": "An eclipse calendar.",
+      "language": "C++",
+      "downloads": 0,
+      "stars": 0,
+      "releases": 0,
+      "forks": 0,
+      "surface": 2,
+      "createdAt": "2025-10-10"
+    },
+    {
+      "name": "nova-cli",
+      "description": "Draw the night sky in your terminal.",
+      "language": "Python",
+      "downloads": 0,
+      "stars": 0,
+      "releases": 0,
+      "forks": 0,
+      "surface": 6,
+      "createdAt": "2025-11-10"
+    },
+    {
+      "name": "maps",
+      "description": "A collection of contour maps.",
+      "language": "Rust",
+      "downloads": 0,
+      "stars": 0,
+      "releases": 0,
+      "forks": 0,
+      "surface": 0,
+      "createdAt": "2025-12-10"
+    }
+  ]
+}
