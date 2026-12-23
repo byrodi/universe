@@ -60,6 +60,7 @@ node build.mjs --config portfolio.mjs --serve
 | `github` | Select a public user or organization. Private repositories and draft releases are skipped. |
 | `exclude` | Skip repositories by name. |
 | `includeForks`, `includeArchived` | Include forks or archived repositories. Both default to false. |
+| `fullPullHistory` | For repositories with over 300 pull requests, the default build reads the total from GitHub pagination and skips individual PR dates. Set this to true for the full timeline. |
 | `strict` | Fail the build when a release or pull request lookup fails. By default the builder uses matching data in the existing output folder, or omits missing measurements. |
 | `profile` | Override the name, role, intro, about text or links from GitHub. |
 | `brand` | Supply a local SVG, PNG, JPEG or WebP path relative to the config. |

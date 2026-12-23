@@ -106,6 +106,7 @@ export async function build(config, { directory = 'dist', base = process.cwd(), 
     feed = await githubFeed(config.github, {
       includeForks,
       includeArchived,
+      fullPullHistory: config.fullPullHistory,
       exclude,
       strict,
       previous,

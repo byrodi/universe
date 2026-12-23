@@ -50,11 +50,19 @@ function client(fetch, token) {
   }
 
   // Keep the original host and path. A Link header can never redirect a token.
-  async function pages(path, query, visit) {
+  async function pages(path, query, visit, { summarizeLargeLists = false } = {}) {
     for (let page = 1; ; page++) {
       const params = new URLSearchParams({ ...query, per_page: 100, page });
       const { value, link } = await get(path + '?' + params);
       if (!Array.isArray(value)) throw new Error('Expected a list from ' + path + '.');
+      if (page === 1 && summarizeLargeLists && lastPage(link) > 3) {
+        // With a single result per page, the last page number is the total.
+        // If GitHub omits that link, fall through to ordinary pagination.
+        const one = new URLSearchParams({ ...query, per_page: 1, page: 1 });
+        const result = await get(path + '?' + one);
+        const count = lastPage(result.link);
+        if (count > 300 && Array.isArray(result.value) && result.value.length === 1) return count;
+      }
       for (const row of value) visit(row);
       const next = link.match(/<([^>]+)>;\s*rel="next"/);
       if (!next) return;
@@ -69,6 +77,13 @@ function client(fetch, token) {
       return exhausted;
     },
   };
+}
+
+function lastPage(link) {
+  const last = link.match(/<([^>]+)>;\s*rel="last"/);
+  if (!last) return null;
+  const page = Number(new URL(last[1], origin).searchParams.get('page'));
+  return isCount(page) ? page : null;
 }
 
 function downloadFields(url, downloads) {
@@ -95,12 +110,18 @@ async function releaseMetrics(api, path, url) {
   return { releases, ...downloadFields(url, downloads) };
 }
 
-async function pullMetrics(api, path) {
+async function pullMetrics(api, path, fullHistory) {
   const pullDates = [];
-  await api.pages(path + '/pulls', { state: 'all', sort: 'created', direction: 'asc' }, (pull) => {
-    if (!pull.created_at) throw new Error('Missing pull request date.');
-    pullDates.push(pull.created_at);
-  });
+  const total = await api.pages(
+    path + '/pulls',
+    { state: 'all', sort: 'created', direction: 'asc' },
+    (pull) => {
+      if (!pull.created_at) throw new Error('Missing pull request date.');
+      pullDates.push(pull.created_at);
+    },
+    { summarizeLargeLists: !fullHistory },
+  );
+  if (total != null) return { pulls: total };
   return { pulls: pullDates.length, pullDates };
 }
 
@@ -129,6 +150,7 @@ export async function githubFeed(
     fetch = globalThis.fetch,
     includeForks = false,
     includeArchived = false,
+    fullPullHistory = false,
     exclude = [],
     previous,
     warn = console.warn,
@@ -179,7 +201,7 @@ export async function githubFeed(
     const path = '/repos/' + user.login + '/' + project.name;
     for (const [metric, collect] of [
       ['releases', releaseMetrics],
-      ['pulls', pullMetrics],
+      ['pulls', (api, path) => pullMetrics(api, path, fullPullHistory)],
     ]) {
       try {
         Object.assign(project, await collect(api, path, project.url));

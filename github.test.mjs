@@ -167,3 +167,31 @@ test('invalid usernames and incomplete repository lists cannot replace a live po
   await assert.rejects(githubFeed('ada', { fetch }), /HTTP 502/);
   assert.equal(calls.length, 3);
 });
+
+test('large pull lists keep exact totals with two requests, full history remains available', async () => {
+  for (const fullPullHistory of [false, true]) {
+    const { fetch } = fixture({});
+    let requests = 0;
+    async function lookup(url, options) {
+      const target = new URL(url);
+      if (!target.pathname.endsWith('/pulls')) return fetch(url, options);
+      requests++;
+      const page = Number(target.searchParams.get('page'));
+      const size = Number(target.searchParams.get('per_page'));
+      const last = Math.ceil(357 / size);
+      const pointer = (n) =>
+        '<https://api.github.com/repositories/123/pulls?per_page=' + size + '&page=' + n + '>';
+      const link = page < last ? pointer(page + 1) + '; rel="next", ' + pointer(last) + '; rel="last"' : '';
+      const rows = Array.from({ length: Math.min(size, 357 - (page - 1) * size) }, () => ({
+        created_at: '2025-01-05',
+      }));
+      return Response.json(rows, { headers: { Link: link } });
+    }
+    const {
+      projects: [project],
+    } = await githubFeed('ada', { fetch: lookup, strict: true, fullPullHistory });
+    assert.equal(project.pulls, 357);
+    assert.equal(requests, fullPullHistory ? 4 : 2);
+    assert.equal(project.pullDates?.length, fullPullHistory ? 357 : undefined);
+  }
+});
