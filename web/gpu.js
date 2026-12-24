@@ -1,4 +1,4 @@
-// Shared high-resolution sphere geometry. The lighting, bands and penumbra
+// Shared sphere geometry at two resolutions. The lighting, bands and penumbra
 // are calculated at the surface, including when the camera crosses a ring plane.
 function createGPU(canvas, gl, maps, sunImage, corona) {
   const T = THREE;
@@ -20,7 +20,7 @@ function createGPU(canvas, gl, maps, sunImage, corona) {
     return t;
   });
   const sphere = new T.SphereGeometry(1, 96, 64),
-    moon = new T.SphereGeometry(1, 40, 28);
+    smallSphere = new T.SphereGeometry(1, 40, 28);
   const rings = new T.RingGeometry(1.23, 2.2, 240);
   function starLayer(image) {
     const texture = new T.CanvasTexture(image);
@@ -129,7 +129,7 @@ function createGPU(canvas, gl, maps, sunImage, corona) {
       activity: { value: 0 },
     };
     const surface = new T.Mesh(
-      d.moon ? moon : sphere,
+      sphere,
       new T.ShaderMaterial({ uniforms: u, vertexShader: vertex, fragmentShader: surfaceFrag }),
     );
     const belt = new T.Mesh(
@@ -172,6 +172,8 @@ function createGPU(canvas, gl, maps, sunImage, corona) {
       if (!cache.has(d.id)) cache.set(d.id, newSystem(d));
       const { surface, belt, u } = cache.get(d.id);
       surface.visible = true;
+      // Reuse the moon mesh for planets small enough to hide subpixel edge differences.
+      surface.geometry = d.moon || d.r * pixelRatio < 64 ? smallSphere : sphere;
       if (u.materialID.value !== d.i) {
         u.albedo.value = textures[d.i];
         u.materialID.value = d.i;

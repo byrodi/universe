@@ -50,6 +50,7 @@ function createSky(host, onPick, onLeave) {
   const homeDistance = 2100,
     principal = new V(),
     pivot = new V(),
+    flightOrigin = new V(),
     inverseQ = new Q(),
     axis = new V(0, 1, 0),
     origin = new V();
@@ -58,6 +59,8 @@ function createSky(host, onPick, onLeave) {
     pings = [],
     timer = 0,
     flight = 0,
+    flightRemaining = 0,
+    cameraMoving = false,
     focal,
     screenX,
     screenY,
@@ -426,6 +429,8 @@ function createSky(host, onPick, onLeave) {
     zoom = 1;
     velocityY = velocityX = 0;
     hover = '';
+    flightOrigin.copy(pivot);
+    flightRemaining = 1;
     if (focus && id) flight = 0.55;
     focus = id;
     host.classList.toggle('approaching', !!focus && !reduce);
@@ -476,7 +481,8 @@ function createSky(host, onPick, onLeave) {
   }
   function advanceCamera(delta) {
     const selected = focus && objects.find((o) => o.id === focus);
-    if (!drag && !stopped && !reduce && abs(velocityX) + abs(velocityY) > 0.0001) {
+    const coasting = !drag && !stopped && !reduce && abs(velocityX) + abs(velocityY) > 0.0001;
+    if (coasting) {
       aim.yaw += delta * velocityX;
       aim.pitch += delta * velocityY;
       velocityX *= Math.exp(-delta * 8);
@@ -508,15 +514,24 @@ function createSky(host, onPick, onLeave) {
       aim.distance = homeDistance / zoom;
     }
     current.distance = mix(current.distance, aim.distance, fly);
-    pivot.lerp(selected ? selected.position : origin, fly);
-    if (flight === 1 && selected) pivot.copy(selected.position);
-    if (flight === 0) pivot.set(0, 0, 0);
+    // Follow the moving destination throughout the flight. Chasing its last
+    // position and snapping to it on arrival causes a jump at high zoom.
+    flightRemaining *= 1 - fly;
+    if (flightRemaining < 0.000005) flightRemaining = 0;
+    pivot.copy(selected ? selected.position : origin).lerp(flightOrigin, flightRemaining);
     const sx = full ? 0.5 : phone ? 0.5 : 0.266,
       sy = full ? 0.49 : phone ? 0.235 : 0.478;
     const destX = switched ? W * 0.5 : xHome,
       destY = switched ? H * 0.501 : yHome;
     principal.x = mix(principal.x || xHome, mix(destX, W * sx, flight), turn);
     principal.y = mix(principal.y || yHome, mix(destY, H * sy, flight), turn);
+    cameraMoving =
+      coasting ||
+      flightRemaining > 0 ||
+      abs(current.distance - aim.distance) >= 0.033 ||
+      abs(current.yaw - aim.yaw) + abs(current.pitch - aim.pitch) + abs(current.roll - aim.roll) >= 0.0002 ||
+      abs(principal.x - (selected ? W * sx : destX)) >= 0.1 ||
+      abs(principal.y - (selected ? H * sy : destY)) >= 0.1;
     screenX = principal.x;
     screenY = principal.y;
     camera.quaternion.copy(rotation(current.yaw, current.pitch, current.roll));
@@ -808,17 +823,12 @@ function createSky(host, onPick, onLeave) {
   function loop(t) {
     scheduled = false;
     if (document.hidden || hidden || !renderer) return;
-    if (
-      !dirty &&
-      stopped &&
-      abs(current.distance - aim.distance) < 0.033 &&
-      abs(current.yaw - aim.yaw) + abs(current.pitch - aim.pitch) + abs(current.roll - aim.roll) < 0.0002 &&
-      (focus ? flight === 1 : flight === 0) &&
-      abs(principal.x - (focus ? (full || phone ? 0.5 : 0.266) * W : switched ? W * 0.5 : xHome)) < 1
-    )
-      return;
+    // Throttle only ambient animation. Wheel and pointer events stop before
+    // the camera finishes easing, and can arrive slower than the display.
+    const idle = !dirty && !cameraMoving;
+    if (idle && stopped) return;
     scheduleFrame();
-    if (!dirty && !drag && t - last < 1000 / (focus ? 48 : 32) - 1) return;
+    if (idle && !drag && t - last < 1000 / (focus ? 48 : 32) - 1) return;
     const delta = min(0.067, max(0.001, (t - last) / 1000));
     dirty = false;
     last = t;
